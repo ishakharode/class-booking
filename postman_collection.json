@@ -1,0 +1,123 @@
+{
+  "info": {
+    "name": "Class Offering Booking System",
+    "description": "API collection for the global live-learning platform backend",
+    "_postman_id": "class-booking-v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",   "value": "http://localhost:8080" },
+    { "key": "teacherId", "value": "1",  "description": "Alice Teacher (America/New_York)" },
+    { "key": "parentId",  "value": "3",  "description": "Carol Parent (Europe/London)" },
+    { "key": "offeringId","value": "",   "description": "Set after creating an offering" }
+  ],
+  "item": [
+    {
+      "name": "Teacher APIs",
+      "item": [
+        {
+          "name": "1. Create Offering",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-User-Id",    "value": "{{teacherId}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/v1/teacher/offerings" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": 4,\n  \"title\": \"Minecraft Coding — Saturday Batch\",\n  \"description\": \"8-week weekend coding course for beginners\",\n  \"maxStudents\": 20\n}"
+            }
+          }
+        },
+        {
+          "name": "2. Add Sessions (8 Saturdays, 6-7 PM ET)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-User-Id",    "value": "{{teacherId}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/v1/teacher/offerings/{{offeringId}}/sessions" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessions\": [\n    { \"startTime\": \"2025-06-07T18:00:00\", \"endTime\": \"2025-06-07T19:00:00\" },\n    { \"startTime\": \"2025-06-14T18:00:00\", \"endTime\": \"2025-06-14T19:00:00\" },\n    { \"startTime\": \"2025-06-21T18:00:00\", \"endTime\": \"2025-06-21T19:00:00\" },\n    { \"startTime\": \"2025-06-28T18:00:00\", \"endTime\": \"2025-06-28T19:00:00\" }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Get My Offerings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-User-Id", "value": "{{teacherId}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/teacher/offerings" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parent APIs",
+      "item": [
+        {
+          "name": "1. Browse Available Offerings (in parent timezone)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-User-Id", "value": "{{parentId}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/parent/offerings",
+              "query": [
+                { "key": "timezone", "value": "Asia/Tokyo", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Book Offering",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-User-Id",    "value": "{{parentId}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/v1/parent/bookings" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offeringId\": {{offeringId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Book Conflicting Offering (expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-User-Id",    "value": "{{parentId}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/v1/parent/bookings" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offeringId\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "4. Get My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-User-Id", "value": "{{parentId}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/parent/bookings" }
+          }
+        },
+        {
+          "name": "5. Cancel Booking",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-User-Id", "value": "{{parentId}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/parent/bookings/1" }
+          }
+        }
+      ]
+    }
+  ]
+}
